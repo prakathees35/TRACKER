@@ -28,6 +28,29 @@
  </nav>
  <div class="side-bottom">Build better days, one step at a time.<br>DAYFLOW · Personal productivity</div>
 </aside>
+
+<!-- DAYFLOW LOGIN SCREEN -->
+<section id="loginScreen" style="display:none;min-height:75vh;align-items:center;justify-content:center;padding:30px 15px;">
+  <div style="width:100%;max-width:420px;background:white;padding:35px;border-radius:18px;box-shadow:0 10px 35px rgba(20,45,80,.10);">
+    <h1 style="color:#142d50;text-align:center;margin-bottom:8px;">DAYFLOW</h1>
+    <h2 style="text-align:center;color:#142d50;">Welcome back!</h2>
+    <p style="text-align:center;color:#64748b;">Sign in to access your daily progress.</p>
+
+    <label>Email address</label>
+    <input id="loginEmail" type="email" placeholder="Enter your email" style="width:100%;padding:13px;margin:8px 0 18px;border:1px solid #dbe3ef;border-radius:8px;">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter your password" style="width:100%;padding:13px;margin:8px 0 18px;border:1px solid #dbe3ef;border-radius:8px;">
+
+    <button id="loginButton" style="width:100%;padding:13px;background:#3478d4;color:white;border:0;border-radius:8px;cursor:pointer;">Sign In</button>
+
+    <button id="registerButton" style="width:100%;padding:13px;margin-top:10px;background:#eaf2ff;color:#142d50;border:0;border-radius:8px;cursor:pointer;">Create Account</button>
+
+    <p id="authMessage" style="text-align:center;margin-top:15px;color:#64748b;"></p>
+  </div>
+</section>
+<!-- END DAYFLOW LOGIN SCREEN -->
+
 <main class="main">
  <header class="topbar"><div><div class="eyebrow">PERSONAL PRODUCTIVITY</div><h1 class="page-title" id="pageTitle">Good day. Let's make it count.</h1><div class="sub" id="pageSub">Your daily overview at a glance.</div></div><div class="today-chip" id="todayChip"></div></header>
 
