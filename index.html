@@ -111,6 +111,21 @@ const initial={
   {id:'g2',name:'Complete an electronics project',category:'Project',priority:'High',deadline:shiftDate(todayKey(),45),target:'1 working prototype',description:'Design, build and test a practical project.',progress:20,milestones:[{name:'Finalise project idea',done:true},{name:'Build prototype',done:false}]}
  ]
 };
+ // FIREBASE CONNECTION
+const firebaseConfig = {
+  apiKey: "AIzaSyB2eVVz-t3hGpXFwPsxBqNw6Qi8584yAjM",
+  authDomain: "dayflow-cf8ee.firebaseapp.com",
+  projectId: "dayflow-cf8ee",
+  storageBucket: "dayflow-cf8ee.firebasestorage.app",
+  messagingSenderId: "915727344937",
+  appId: "1:915727344937:web:ae2fdbca313b028325c338",
+  measurementId: "G-E91F027WZC"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
 let state=load();
 function load(){try{const x=JSON.parse(localStorage.getItem(STORE));return x&&typeof x==='object'?{...initial,...x}:structuredClone(initial)}catch(e){return JSON.parse(JSON.stringify(initial))}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('Could not save. Browser storage may be full.')}}
