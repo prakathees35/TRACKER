@@ -113,7 +113,12 @@ function load(){try{const x=JSON.parse(localStorage.getItem(STORE));return x&&ty
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('Could not save. Browser storage may be full.')}}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2300)}
 let currentView='overview',routineDate=todayKey(),calendarMonth=new Date(),historyDate=todayKey(),modalSaveAction=null;
-$('todayChip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function updateTodayChip(){
+ const now=new Date();
+ $('todayChip').innerHTML=`<span>${now.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><span style="display:block;font-weight:750;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums">${now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>`;
+}
+updateTodayChip();
+setInterval(updateTodayChip,1000);
 const pageInfo={overview:['Good day. Let’s make it count.','Your daily overview at a glance.'],routine:['Daily Routine','Plan each day your way.'],habits:['Habit Tracker','Consistency is built one check-in at a time.'],calendar:['Calendar & History','Look back and understand your progress.'],goals:['Goals & Targets','Turn your plans into measurable progress.']};
 function navigate(view){currentView=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('pageTitle').textContent=pageInfo[view][0];$('pageSub').textContent=pageInfo[view][1];renderAll()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});
