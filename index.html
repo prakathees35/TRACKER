@@ -268,7 +268,75 @@ $('routineDate').onchange=()=>{if($('routineDate').value){routineDate=$('routine
 $('prevDay').onclick=()=>{routineDate=shiftDate(routineDate,-1);renderAll()};$('nextDay').onclick=()=>{routineDate=shiftDate(routineDate,1);renderAll()};$('todayRoutine').onclick=()=>{routineDate=todayKey();renderAll()};
 $('copyDay').onclick=()=>{let source=prompt('Enter the date to copy from (YYYY-MM-DD):');if(!source)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(source)||!state.routines[source]){toast('No routine found for that date.');return}if(!confirm(`Copy ${source} routine to ${routineDate}? Existing activities on the selected date will be replaced.`))return;state.routines[routineDate]=state.routines[source].map(t=>({...t,id:crypto.randomUUID(),done:false}));save();renderAll();toast('Routine copied')};
 $('calPrev').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$('calNext').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};$('calToday').onclick=()=>{calendarMonth=new Date();historyDate=todayKey();renderCalendar()};
-renderAll();
+// DAYFLOW FIREBASE AUTHENTICATION
+
+const loginScreen = document.getElementById('loginScreen');
+const mainContent = document.querySelector('main.main');
+
+const loginEmail = document.getElementById('loginEmail');
+const loginPassword = document.getElementById('loginPassword');
+const loginButton = document.getElementById('loginButton');
+const registerButton = document.getElementById('registerButton');
+const authMessage = document.getElementById('authMessage');
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+loginButton.addEventListener('click', async () => {
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
+
+  if (!email || !password) {
+    showAuthMessage('Please enter your email and password.');
+    return;
+  }
+
+  try {
+    showAuthMessage('Signing in...');
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+registerButton.addEventListener('click', async () => {
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
+
+  if (!email || !password) {
+    showAuthMessage('Please enter your email and password.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthMessage('Password must be at least 6 characters.');
+    return;
+  }
+
+  try {
+    showAuthMessage('Creating your account...');
+    await auth.createUserWithEmailAndPassword(email, password);
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+if (mainContent) {
+  mainContent.style.display = 'none';
+}
+
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    loginScreen.style.display = 'none';
+    mainContent.style.display = '';
+    renderAll();
+  } else {
+    loginScreen.style.display = 'flex';
+    mainContent.style.display = 'none';
+  }
+});
+ renderAll();
 })();
 </script>
 </body>
