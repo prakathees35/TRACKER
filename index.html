@@ -149,9 +149,54 @@ firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
-let state=load();
-function load(){try{const x=JSON.parse(localStorage.getItem(STORE));return x&&typeof x==='object'?{...initial,...x}:structuredClone(initial)}catch(e){return JSON.parse(JSON.stringify(initial))}}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('Could not save. Browser storage may be full.')}}
+let currentUser = null;
+let cloudReady = false;
+let cloudSaveTimer = null;
+
+let state = load();
+
+function load(){
+  try {
+    const x = JSON.parse(localStorage.getItem(STORE));
+    return x && typeof x === 'object'
+      ? {...initial, ...x}
+      : JSON.parse(JSON.stringify(initial));
+  } catch(e) {
+    return JSON.parse(JSON.stringify(initial));
+  }
+}
+
+function save(){
+  // Always save a local backup
+  try {
+    localStorage.setItem(STORE, JSON.stringify(state));
+  } catch(e) {
+    toast('Browser storage is full.');
+  }
+
+  // Upload to Firebase
+  if (!currentUser || !cloudReady) return;
+
+  clearTimeout(cloudSaveTimer);
+
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      await db.collection('users')
+        .doc(currentUser.uid)
+        .collection('appData')
+        .doc('main')
+        .set({
+          state: state,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, {merge: true});
+
+      console.log('DAYFLOW: Cloud save successful');
+    } catch(error) {
+      console.error('DAYFLOW cloud save error:', error);
+      toast('Cloud save failed. Check your connection.');
+    }
+  }, 500);
+}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2300)}
 let currentView='overview',routineDate=todayKey(),calendarMonth=new Date(),historyDate=todayKey(),modalSaveAction=null;
 function updateTodayChip(){
@@ -326,15 +371,75 @@ if (mainContent) {
   mainContent.style.display = 'none';
 }
 
-auth.onAuthStateChanged((user) => {
-  if (user) {
-    loginScreen.style.display = 'none';
-    mainContent.style.display = '';
-    renderAll();
-  } else {
+let authLoadToken = 0;
+
+auth.onAuthStateChanged(async (user) => {
+
+  const token = ++authLoadToken;
+
+  currentUser = user;
+  cloudReady = false;
+
+  if (!user) {
     loginScreen.style.display = 'flex';
     mainContent.style.display = 'none';
+    return;
   }
+
+  loginScreen.style.display = 'none';
+  mainContent.style.display = '';
+
+  try {
+    const doc = await db.collection('users')
+      .doc(user.uid)
+      .collection('appData')
+      .doc('main')
+      .get();
+
+    // Ignore an outdated account-loading operation
+    if (token !== authLoadToken) return;
+
+    if (doc.exists && doc.data().state) {
+      // Load existing cloud data
+      state = {
+        ...initial,
+        ...doc.data().state
+      };
+
+      localStorage.setItem(STORE, JSON.stringify(state));
+
+      console.log('DAYFLOW: Cloud data loaded');
+    } else {
+      // First login: upload existing browser data
+      console.log('DAYFLOW: First cloud save');
+
+    }
+
+    cloudReady = true;
+
+    if (!doc.exists) {
+      await db.collection('users')
+        .doc(user.uid)
+        .collection('appData')
+        .doc('main')
+        .set({
+          state: state,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+    }
+
+    if (token !== authLoadToken) return;
+
+    renderAll();
+    toast('DAYFLOW cloud sync ready!');
+
+  } catch(error) {
+    if (token !== authLoadToken) return;
+
+    console.error('Firebase error:', error);
+    toast('Cloud connection failed: ' + error.message);
+  }
+
 });
  renderAll();
 })();
